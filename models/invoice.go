@@ -47,6 +47,8 @@ type Address struct {
 	Country  string `json:"country"`
 }
 
+func (Invoice) RouteKeyName() string { return "number" }
+
 func (i *Invoice) Creating(ctx context.Context) error {
 	i.DueOn = i.dueDate()
 
