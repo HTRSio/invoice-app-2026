@@ -35,7 +35,7 @@ Then open http://localhost:8000. Your first visit adds the seven sample invoices
 
 ## Visitors and their data
 
-Nobody signs in. The session remembers the visitor, and ends after a day without a visit (`SESSION_LIFETIME`). Every night at 03:00 UTC, the `prune-visitors` task deletes the visitors whose session has ended, together with their invoices.
+Nobody signs in. The session remembers the visitor, and ends after a day without a visit (`SESSION_LIFETIME`). Every night at 03:00 UTC, the `prune-visitors` task deletes the visitors whose session has ended, together with their invoices, `prune-sessions` deletes the sessions themselves, and `cache:prune` deletes the expired rate limits. Sessions don’t contain the visitor’s IP address or browser.
 
 One address can start 30 visitors an hour, and make 120 requests a minute. The app asks search engines not to list it.
 

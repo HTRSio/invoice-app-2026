@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/db/sqlite"
 	"go.laravel.com/inertia"
 	"go.laravel.com/middleware"
+	"go.laravel.com/session"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -20,6 +21,7 @@ import (
 	"app/resources"
 	"app/routes"
 	"app/services"
+	"app/visitors"
 )
 
 func Options() laravel.Options {
@@ -38,6 +40,7 @@ func Options() laravel.Options {
 
 			m.Global.Prepend(web.MiddlewareFunc(hideFromSearch))
 			m.Replace(middleware.EncryptCookies{Except: []string{"theme"}})
+			keepSessionsAnonymous(m)
 
 			m.Web.Append(auth.Session[models.User]{})
 
@@ -69,6 +72,16 @@ func share(r *web.Request) (inertia.Props, error) {
 		"name":   config.From(r).App.Name,
 		"status": r.Session().Get("status"),
 	}, nil
+}
+
+func keepSessionsAnonymous(m *laravel.Middleware) {
+	for _, mw := range m.Web {
+		if start, ok := mw.(middleware.StartSession); ok {
+			if store, ok := start.Store.(*session.DatabaseStore); ok {
+				m.Replace(middleware.StartSession{Store: visitors.AnonymousSessions{DatabaseStore: store}})
+			}
+		}
+	}
 }
 
 // hideFromSearch keeps the demo out of search results.

@@ -98,7 +98,7 @@ Without this cron entry for the app's user, visitors' data is never deleted:
 * * * * * cd /srv/invoice-app && ./invoice-app schedule:run >> /dev/null 2>&1
 ```
 
-`./invoice-app schedule:list` should show `prune-visitors` at 03:00 UTC.
+`./invoice-app schedule:list` should show `prune-visitors`, `prune-sessions`, and `cache:prune` at 03:00 UTC.
 
 ## nginx
 
