@@ -1,0 +1,11 @@
+{
+    "version": "0.0.1",
+    "configurations": [
+        {
+            "name": "invoice-app",
+            "runtimeExecutable": "zsh",
+            "runtimeArgs": ["-lic", "laravel dev"],
+            "port": 8000
+        }
+    ]
+}
