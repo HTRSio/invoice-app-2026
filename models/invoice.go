@@ -50,7 +50,7 @@ type Address struct {
 func (Invoice) RouteKeyName() string { return "number" }
 
 func (i *Invoice) Creating(ctx context.Context) error {
-	i.DueOn = i.dueDate()
+	i.DueOn = i.DueDate()
 
 	if i.Number != "" {
 		return nil
@@ -75,7 +75,7 @@ func (i Invoice) ItemsTotal() numeric.Decimal {
 	return total
 }
 
-func (i Invoice) dueDate() *date.Date {
+func (i Invoice) DueDate() *date.Date {
 	if i.IssuedOn == nil {
 		return nil
 	}

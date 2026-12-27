@@ -47,6 +47,13 @@ function applyFilter() {
                     {{ status }}
                 </label>
             </fieldset>
+
+            <Link
+                href="/invoices/create"
+                class="rounded-full bg-violet-600 px-6 py-4 text-sm font-semibold text-white hover:bg-violet-700"
+            >
+                New Invoice
+            </Link>
         </header>
 
         <ul v-if="invoices.length > 0" class="mt-10 flex flex-col gap-4">
@@ -69,7 +76,10 @@ function applyFilter() {
         <section v-else class="mt-24 flex flex-col items-center text-center">
             <img :src="emptyIllustration" alt="" class="w-60" />
             <h2 class="mt-12 text-2xl font-semibold">There is nothing here</h2>
-            <p v-if="statuses.length > 0" class="mt-4 text-sm text-slate-600">No invoice matches this filter.</p>
+            <p class="mt-4 text-sm text-slate-600">
+                <template v-if="statuses.length > 0">No invoice matches this filter.</template>
+                <template v-else>Create an invoice by clicking the <b>New Invoice</b> button and get started</template>
+            </p>
         </section>
     </main>
 </template>

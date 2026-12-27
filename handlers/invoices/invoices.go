@@ -10,6 +10,7 @@ import (
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/actions"
 	"app/models"
 )
 
@@ -57,6 +58,27 @@ func Index(r *web.Request) *web.Response {
 	})
 }
 
+func Create(r *web.Request) *web.Response {
+	head.Merge(r, head.Head{Title: "New Invoice"})
+
+	return inertia.Render("Invoices/Create", inertia.Props{"today": date.Today(r)})
+}
+
+func Store(r *web.Request) *web.Response {
+	form, err := r.Validate[Form]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	invoice := models.Invoice{Status: models.StatusPending}
+	form.Fill(&invoice)
+	if err := actions.CreateInvoice(r, &invoice); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.RedirectRoute("invoices.show", &invoice)
+}
+
 func Show(r *web.Request) *web.Response {
 	invoice, err := model.Query[models.Invoice]().With("items").FromRoute(r)
 	if err != nil {
@@ -66,4 +88,50 @@ func Show(r *web.Request) *web.Response {
 	head.Merge(r, head.Head{Title: "Invoice #" + invoice.Number})
 
 	return inertia.Render("Invoices/Show", inertia.Props{"invoice": invoice})
+}
+
+func Edit(r *web.Request) *web.Response {
+	invoice, err := model.Query[models.Invoice]().With("items").FromRoute(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	head.Merge(r, head.Head{Title: "Edit #" + invoice.Number})
+
+	return inertia.Render("Invoices/Edit", inertia.Props{"invoice": invoice})
+}
+
+func Update(r *web.Request) *web.Response {
+	invoice, err := model.FromRoute[models.Invoice](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	form, err := r.Validate[Form]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	form.Fill(&invoice)
+	if invoice.Status == models.StatusDraft {
+		invoice.Status = models.StatusPending
+	}
+	if err := actions.UpdateInvoice(r, &invoice); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.RedirectRoute("invoices.show", &invoice)
+}
+
+func Destroy(r *web.Request) *web.Response {
+	invoice, err := model.FromRoute[models.Invoice](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := model.Delete(r, &invoice); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.RedirectRoute("invoices.index")
 }

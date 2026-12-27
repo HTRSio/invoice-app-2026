@@ -1,22 +1,46 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
+import { useTemplateRef } from 'vue';
 import AddressLines from '@/components/AddressLines.vue';
+import AppButton from '@/components/AppButton.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { formatDate, formatMoney } from '@/lib/format';
 import type { Invoice } from '@/types/invoice';
 
-defineProps<{
+const { invoice } = defineProps<{
     invoice: Invoice;
 }>();
+
+const deleteDialog = useTemplateRef('deleteDialog');
+const deletion = useForm({});
+const payment = useForm({});
 </script>
 
 <template>
     <main class="mx-auto min-h-screen max-w-3xl px-6 py-12 text-slate-900">
         <Link href="/invoices" class="text-sm font-semibold hover:underline">Go back</Link>
 
-        <div class="mt-8 flex items-center gap-4 rounded-lg border border-slate-200 p-6 text-sm">
+        <div class="mt-8 flex flex-wrap items-center gap-4 rounded-lg border border-slate-200 p-6 text-sm">
             <span class="text-slate-600">Status</span>
             <StatusBadge :status="invoice.status" />
+            <div class="flex flex-wrap gap-2 sm:ml-auto">
+                <Link
+                    :href="`/invoices/${invoice.number}/edit`"
+                    class="rounded-full bg-slate-100 px-6 py-4 font-semibold text-slate-700 hover:bg-slate-200"
+                >
+                    Edit
+                </Link>
+                <AppButton variant="danger" type="button" @click="deleteDialog?.showModal()">Delete</AppButton>
+                <AppButton
+                    v-if="invoice.status === 'pending'"
+                    variant="primary"
+                    type="button"
+                    :disabled="payment.processing"
+                    @click="payment.post(`/invoices/${invoice.number}/payment`)"
+                >
+                    Mark as Paid
+                </AppButton>
+            </div>
         </div>
 
         <article class="mt-6 rounded-lg border border-slate-200 p-6 sm:p-10">
@@ -87,5 +111,27 @@ defineProps<{
                 <span class="text-xl font-semibold">{{ formatMoney(invoice.total) }}</span>
             </p>
         </article>
+
+        <dialog
+            ref="deleteDialog"
+            aria-labelledby="delete-title"
+            class="m-auto w-[calc(100%-3rem)] max-w-md rounded-lg p-8 backdrop:bg-black/50"
+        >
+            <h2 id="delete-title" class="text-2xl font-semibold">Confirm Deletion</h2>
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+                Are you sure you want to delete invoice #{{ invoice.number }}? This action cannot be undone.
+            </p>
+            <div class="mt-6 flex justify-end gap-2">
+                <AppButton type="button" @click="deleteDialog?.close()">Cancel</AppButton>
+                <AppButton
+                    variant="danger"
+                    type="button"
+                    :disabled="deletion.processing"
+                    @click="deletion.delete(`/invoices/${invoice.number}`)"
+                >
+                    Delete
+                </AppButton>
+            </div>
+        </dialog>
     </main>
 </template>

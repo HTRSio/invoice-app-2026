@@ -26,8 +26,26 @@ export interface InvoiceSummary {
 export interface Invoice extends InvoiceSummary {
     description: string;
     issued_on: string | null;
+    payment_terms: number;
     client_email: string;
     sender_address: Address;
     client_address: Address;
     items: InvoiceItem[];
+}
+
+export interface InvoiceInput {
+    description: string;
+    issued_on: string;
+    payment_terms: number;
+    client_name: string;
+    client_email: string;
+    sender_address: Address;
+    client_address: Address;
+    items: InvoiceItemInput[];
+}
+
+export interface InvoiceItemInput {
+    name: string;
+    quantity: number | string;
+    price: number | string;
 }
