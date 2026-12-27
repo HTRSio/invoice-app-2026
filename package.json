@@ -14,6 +14,7 @@
         "check:fix": "vp check --fix"
     },
     "dependencies": {
+        "@fontsource-variable/league-spartan": "^6.0.1",
         "@inertiajs/vite": "^3.8.0",
         "@inertiajs/vue3": "^3.12.0",
         "@tailwindcss/vite": "^4.3.3",

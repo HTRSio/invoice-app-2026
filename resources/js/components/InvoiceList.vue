@@ -5,6 +5,7 @@ import emptyIllustration from '@/assets/illustration-empty.svg';
 import AppButton from '@/components/AppButton.vue';
 import AppIcon from '@/components/AppIcon.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import DemoNotice from '@/components/DemoNotice.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import StatusFilter from '@/components/StatusFilter.vue';
 import { formatDate, formatMoney } from '@/lib/format';
@@ -95,7 +96,7 @@ function restoreSamples() {
                         </span>
                         <StatusBadge
                             :status="invoice.status"
-                            class="max-md:col-start-2 max-md:row-span-2 max-md:row-start-2 max-md:self-end md:ml-10"
+                            class="max-md:col-start-2 max-md:row-span-2 max-md:row-start-2 max-md:self-end max-md:justify-self-end md:ml-10"
                         />
                         <AppIcon name="arrow-right" class="ml-5 text-primary max-md:hidden" />
                     </Link>
@@ -131,6 +132,8 @@ function restoreSamples() {
                 Restore Sample Invoices
             </AppButton>
         </section>
+
+        <DemoNotice class="mt-auto" />
 
         <ConfirmDialog
             ref="restoreDialog"

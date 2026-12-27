@@ -12,7 +12,6 @@ import (
 )
 
 func Schedule(ctx context.Context, s *schedule.Schedule) {
-	s.Command("inspire").Hourly()
 	s.Call("prune-visitors", PruneVisitors).DailyAt("03:00")
 }
 

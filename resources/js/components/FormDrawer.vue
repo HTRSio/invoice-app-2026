@@ -28,7 +28,8 @@ defineEmits<{
                 class="flex grow flex-col px-6 pt-8 pb-22 md:mr-8 md:min-h-0 md:shrink md:basis-0 md:drawer-scroll md:pt-14 md:pr-4 md:pb-12 md:pl-14"
             >
                 <BackLink :href="closeHref" class="mb-6.5 self-start md:hidden" />
-                <h1 class="mb-5.5 text-heading-md md:mb-11.5"><slot name="title" /></h1>
+                <h1 class="text-heading-md"><slot name="title" /></h1>
+                <p class="mt-1 mb-5.5 text-note md:mb-8">This is a demo. Please don’t enter real data.</p>
                 <slot />
             </div>
 

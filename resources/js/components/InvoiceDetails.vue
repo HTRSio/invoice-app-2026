@@ -5,6 +5,7 @@ import AddressLines from '@/components/AddressLines.vue';
 import AppButton from '@/components/AppButton.vue';
 import BackLink from '@/components/BackLink.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import DemoNotice from '@/components/DemoNotice.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { formatDate, formatMoney } from '@/lib/format';
 import type { Invoice } from '@/types/invoice';
@@ -121,6 +122,8 @@ const payment = useForm({});
                 </p>
             </div>
         </article>
+
+        <DemoNotice class="mt-10" />
 
         <ConfirmDialog
             ref="deleteDialog"

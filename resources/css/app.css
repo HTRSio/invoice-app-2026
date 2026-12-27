@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/league-spartan';
 
 @source '../js';
 
@@ -20,7 +21,7 @@
 }
 
 @theme {
-    --font-sans: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'League Spartan Variable', ui-sans-serif, system-ui, sans-serif;
 
     --text-heading-lg: 2.25rem;
     --text-heading-lg--line-height: 2.0625rem;

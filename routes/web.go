@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"go.laravel.com/config"
+	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
@@ -17,7 +18,7 @@ import (
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Redirect("/", "/invoices")
 
-	own := route.Middleware(web.MiddlewareFunc(visitors.Identify))
+	own := route.Middleware(middleware.ThrottlePerMinute(120), web.MiddlewareFunc(visitors.Identify))
 	own.Resource("invoices", routing.Resource{
 		Index:   invoices.Index,
 		Create:  invoices.Create,
