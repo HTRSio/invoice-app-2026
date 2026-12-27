@@ -2,6 +2,8 @@
 
 Create, edit, and track invoices. This is a practice project to try out [Laravel for Go](https://laravel.com/go/docs), built from the [Invoice app](https://www.frontendmentor.io/challenges/invoice-app-i7KaLTQjl) challenge by Frontend Mentor.
 
+Try the demo at [invoice.htrs.io](https://invoice.htrs.io). Please don’t enter real data there.
+
 - List invoices and filter them by status
 - Create, edit, and delete invoices, with drafts that may stay incomplete
 - Mark pending invoices as paid

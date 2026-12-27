@@ -14,6 +14,8 @@ GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o invoice-app .
 
 Use `GOARCH=arm64` for an ARM server.
 
+Leave out `public/hot` when you upload `public/`. The development server creates it, and with that file, the pages would load their assets from your own machine.
+
 ## Files on the server
 
 ```text
