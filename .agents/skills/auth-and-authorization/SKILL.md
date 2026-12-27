@@ -1,6 +1,6 @@
 ---
 name: auth-and-authorization
-description: Implements authentication, login flows, two-factor authentication, personal access tokens, password confirmation, session/request guards, policies, and permission checks in Laravel for Go. Use when working on login, registration, logout, 2FA, API tokens or scopes, password confirmation, protected routes, policies, email verification, password resets, or social login.
+description: Implements authentication, login flows, two-factor authentication, personal access tokens, password confirmation, session/request guards, policies, and permission checks in Laravel Go. Use when working on login, registration, logout, 2FA, API tokens or scopes, password confirmation, protected routes, policies, email verification, password resets, or social login.
 ---
 
 # Authentication & Authorization

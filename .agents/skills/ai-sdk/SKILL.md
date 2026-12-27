@@ -1,6 +1,6 @@
 ---
 name: ai-sdk
-description: "Builds AI agents, tools, structured output, streaming chat, persisted conversations, embeddings, vector search, media generation, and classification with Laravel for Go's AI SDK (`go.laravel.com/ai`). Use when adding prompts, agents, tool calling, SSE/Vercel/AG-UI streams, tool approvals, RAG, images, speech, transcription, classification, or AI tests."
+description: "Builds AI agents, tools, structured output, streaming chat, persisted conversations, embeddings, vector search, media generation, and classification with Laravel Go's AI SDK (`go.laravel.com/ai`). Use when adding prompts, agents, tool calling, SSE/Vercel/AG-UI streams, tool approvals, RAG, images, speech, transcription, classification, or AI tests."
 ---
 
 # AI SDK

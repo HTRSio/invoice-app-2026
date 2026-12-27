@@ -2,7 +2,7 @@
 
 This is a personal practice project, so it isn't looking for new features. If you find a bug, you're welcome to open an [issue](https://github.com/HTRSio/invoice-app-2026/issues) with the steps to reproduce it and what you expected to happen instead.
 
-Found a bug in the framework itself? Report it to [Laravel for Go](https://github.com/laravel/go-framework/issues).
+Found a bug in the framework itself? Report it to [Laravel Go](https://github.com/laravel/go-framework/issues).
 
 ## Before you commit
 

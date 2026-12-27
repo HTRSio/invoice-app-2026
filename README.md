@@ -1,6 +1,6 @@
 # Invoice App
 
-Create, edit, and track invoices. This is a practice project to try out [Laravel for Go](https://laravel.com/go/docs), built from the [Invoice app](https://www.frontendmentor.io/challenges/invoice-app-i7KaLTQjl) challenge by Frontend Mentor.
+Create, edit, and track invoices. This is a practice project to try out [Laravel Go](https://laravel.com/go/docs), built from the [Invoice app](https://www.frontendmentor.io/challenges/invoice-app-i7KaLTQjl) challenge by Frontend Mentor.
 
 Try the demo at [invoice.htrs.io](https://invoice.htrs.io). Please don’t enter real data there.
 
@@ -13,7 +13,7 @@ Try the demo at [invoice.htrs.io](https://invoice.htrs.io). Please don’t enter
 
 ## Built with
 
-- [Laravel for Go](https://laravel.com/go/docs) 0.7 on Go 1.27, with SQLite
+- [Laravel Go](https://laravel.com/go/docs) 0.7 on Go 1.27, with SQLite
 - [Inertia](https://inertiajs.com), [Vue 3](https://vuejs.org), and TypeScript
 - [Tailwind CSS](https://tailwindcss.com) 4
 
@@ -57,4 +57,4 @@ One address can start 30 visitors an hour, and make 120 requests a minute. The a
 
 ## Credits
 
-The design, sample data, icons, and illustration come from [Frontend Mentor](https://www.frontendmentor.io). The design files aren't part of this repository, because they may not be shared. The code started from the Laravel for Go starter application, which is open source under the [MIT license](LICENSE.md).
+The design, sample data, icons, and illustration come from [Frontend Mentor](https://www.frontendmentor.io). The design files aren't part of this repository, because they may not be shared. The code started from the Laravel Go starter application, which is open source under the [MIT license](LICENSE.md).

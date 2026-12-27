@@ -1,11 +1,11 @@
 ---
 name: upgrading-laravel-go
-description: Upgrades a Laravel for Go application to the latest (or a specified) go.laravel.com release, reads the new version's bundled upgrade guide, applies all applicable breaking-change migrations, and verifies the build and test suite. Use when asked to upgrade, update, or bump Laravel for Go / go.laravel.com.
+description: Upgrades a Laravel Go application to the latest (or a specified) go.laravel.com release, reads the new version's bundled upgrade guide, applies all applicable breaking-change migrations, and verifies the build and test suite. Use when asked to upgrade, update, or bump Laravel Go / go.laravel.com.
 ---
 
-# Upgrading Laravel for Go
+# Upgrading Laravel Go
 
-Follow these steps in order whenever upgrading `go.laravel.com` in a Laravel for Go application.
+Follow these steps in order whenever upgrading `go.laravel.com` in a Laravel Go application.
 
 ## 1. Record the Current Version
 
