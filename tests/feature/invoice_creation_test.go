@@ -18,9 +18,11 @@ import (
 
 func TestCreatingAnInvoiceFillsInNumberDueDateAndTotals(t *testing.T) {
 	client := tests.New(t)
+	visitor := client.Create(factories.Visitor)
 	issuedOn := date.Date{Year: 2021, Month: 8, Day: 21}
 
 	invoice := models.Invoice{
+		VisitorID:    visitor.ID,
 		Status:       models.StatusPending,
 		IssuedOn:     &issuedOn,
 		PaymentTerms: 30,
@@ -49,8 +51,9 @@ func TestCreatingAnInvoiceFillsInNumberDueDateAndTotals(t *testing.T) {
 
 func TestADraftInvoiceMayBeBlank(t *testing.T) {
 	client := tests.New(t)
+	visitor := client.Create(factories.Visitor)
 
-	invoice := models.Invoice{Status: models.StatusDraft, PaymentTerms: 30}
+	invoice := models.Invoice{VisitorID: visitor.ID, Status: models.StatusDraft, PaymentTerms: 30}
 	if err := actions.CreateInvoice(client.Context(), &invoice); err != nil {
 		t.Fatal(err)
 	}
@@ -67,8 +70,9 @@ func TestAFailedItemLeavesNoInvoiceBehind(t *testing.T) {
 	existing := client.Create(factories.Invoice)
 
 	invoice := models.Invoice{
-		Status: models.StatusPending,
-		Items:  []models.InvoiceItem{{ID: existing.Items[0].ID, Name: "Duplicate"}},
+		VisitorID: existing.VisitorID,
+		Status:    models.StatusPending,
+		Items:     []models.InvoiceItem{{ID: existing.Items[0].ID, Name: "Duplicate"}},
 	}
 	if err := actions.CreateInvoice(client.Context(), &invoice); err == nil {
 		t.Fatal("expected the duplicate item to fail")
@@ -89,38 +93,6 @@ func TestTheInvoiceFactoryMatchesItsItems(t *testing.T) {
 	}
 	client.AssertDatabaseHas("invoices", db.Values{"id": paid.ID, "status": "paid"})
 	client.AssertDatabaseHas("invoices", db.Values{"status": "draft"})
-}
-
-func TestTheSampleInvoicesMatchTheChallenge(t *testing.T) {
-	client := tests.New(t)
-	client.Seed("invoices")
-
-	want := []struct {
-		number string
-		status models.InvoiceStatus
-		dueOn  string
-		total  string
-	}{
-		{"RT3080", models.StatusPaid, "2021-08-19", "1800.90"},
-		{"XM9141", models.StatusPending, "2021-09-20", "556.00"},
-		{"RG0314", models.StatusPaid, "2021-10-01", "14002.33"},
-		{"RT2080", models.StatusPending, "2021-10-12", "102.04"},
-		{"AA1449", models.StatusPending, "2021-10-14", "4032.33"},
-		{"TY9141", models.StatusPending, "2021-10-31", "6155.91"},
-		{"FV2353", models.StatusDraft, "2021-11-12", "3102.04"},
-	}
-
-	client.AssertDatabaseCount("invoices", len(want))
-	for _, sample := range want {
-		invoice := findInvoice(t, client.Context(), sample.number)
-		if invoice.Status != sample.status {
-			t.Errorf("%s is %s, want %s", sample.number, invoice.Status, sample.status)
-		}
-		if invoice.DueOn == nil || invoice.DueOn.String() != sample.dueOn {
-			t.Errorf("%s is due on %v, want %s", sample.number, invoice.DueOn, sample.dueOn)
-		}
-		assertDecimal(t, sample.number+" total", invoice.Total, sample.total)
-	}
 }
 
 func findInvoice(t *testing.T, ctx context.Context, number string) models.Invoice {

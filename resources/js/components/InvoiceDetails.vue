@@ -4,6 +4,7 @@ import { useTemplateRef } from 'vue';
 import AddressLines from '@/components/AddressLines.vue';
 import AppButton from '@/components/AppButton.vue';
 import BackLink from '@/components/BackLink.vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import StatusBadge from '@/components/StatusBadge.vue';
 import { formatDate, formatMoney } from '@/lib/format';
 import type { Invoice } from '@/types/invoice';
@@ -30,7 +31,7 @@ const payment = useForm({});
                 class="flex gap-2 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:justify-end max-md:bg-surface max-md:px-6 max-md:py-5 max-md:shadow-popup md:ml-auto"
             >
                 <AppButton :href="`/invoices/${invoice.number}/edit`" view-transition>Edit</AppButton>
-                <AppButton variant="danger" type="button" @click="deleteDialog?.showModal()">Delete</AppButton>
+                <AppButton variant="danger" type="button" @click="deleteDialog?.open()">Delete</AppButton>
                 <AppButton
                     v-if="invoice.status === 'pending'"
                     variant="primary"
@@ -121,26 +122,14 @@ const payment = useForm({});
             </div>
         </article>
 
-        <dialog
+        <ConfirmDialog
             ref="deleteDialog"
-            aria-labelledby="delete-title"
-            class="m-auto w-[calc(100%-3rem)] max-w-[480px] rounded-lg bg-surface p-8 text-ink shadow-card backdrop:bg-black/50 md:p-12"
+            title="Confirm Deletion"
+            action="Delete"
+            :busy="deletion.processing"
+            @confirm="deletion.delete(`/invoices/${invoice.number}`)"
         >
-            <h2 id="delete-title" class="text-heading-md">Confirm Deletion</h2>
-            <p class="mt-2 leading-5.5 text-note md:mt-3">
-                Are you sure you want to delete invoice #{{ invoice.number }}? This action cannot be undone.
-            </p>
-            <div class="mt-5.5 flex justify-end gap-2 md:mt-3.5">
-                <AppButton type="button" @click="deleteDialog?.close()">Cancel</AppButton>
-                <AppButton
-                    variant="danger"
-                    type="button"
-                    :disabled="deletion.processing"
-                    @click="deletion.delete(`/invoices/${invoice.number}`)"
-                >
-                    Delete
-                </AppButton>
-            </div>
-        </dialog>
+            Are you sure you want to delete invoice #{{ invoice.number }}? This action cannot be undone.
+        </ConfirmDialog>
     </main>
 </template>

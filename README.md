@@ -5,6 +5,7 @@ Create, edit, and track invoices. This is a practice project to try out [Laravel
 - List invoices and filter them by status
 - Create, edit, and delete invoices, with drafts that may stay incomplete
 - Mark pending invoices as paid
+- Every visitor gets their own seven sample invoices, sees only their own, and can restore the samples at any time
 - Layouts for phone, tablet, and desktop
 - Light and dark mode, following your system until you pick one
 
@@ -25,20 +26,25 @@ npm install
 cp .env.example .env
 laravel key:generate
 laravel migrate
-laravel db:seed
 npm run dev
 ```
 
-Then open http://localhost:8000. Seeding adds the seven sample invoices from the challenge.
+Then open http://localhost:8000. Your first visit adds the seven sample invoices from the challenge.
+
+## Visitors and their data
+
+Nobody signs in. The session remembers the visitor, and ends after a day without a visit (`SESSION_LIFETIME`). Every night at 03:00 UTC, the `prune-visitors` task deletes the visitors whose session has ended, together with their invoices. On a server, this needs the [scheduler](https://laravel.com/go/docs/scheduling#running-the-scheduler) to run every minute.
 
 ## Where things are
 
 | Folder | What it holds |
 | --- | --- |
 | `handlers/` | What each page and form does |
-| `actions/` | Saving an invoice together with its items |
+| `actions/` | Saving an invoice together with its items, and the sample invoices |
+| `visitors/` | Telling visitors apart |
+| `commands/` | The nightly cleanup |
 | `models/` | Invoices, their items, and how totals and due dates are worked out |
-| `database/` | Tables, sample data, and factories for tests |
+| `database/` | Tables, and factories for tests |
 | `resources/js/` | Pages, components, and the layout in Vue |
 | `resources/css/app.css` | Colors, type sizes, and the light and dark theme |
 | `tests/feature/` | Tests |

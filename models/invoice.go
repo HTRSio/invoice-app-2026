@@ -23,6 +23,7 @@ type Invoice struct {
 	model.Model
 
 	ID            int64           `json:"id"`
+	VisitorID     int64           `json:"-"`
 	Number        string          `json:"number"`
 	Status        InvoiceStatus   `json:"status"`
 	Description   string          `json:"description"`
@@ -37,7 +38,8 @@ type Invoice struct {
 	CreatedAt     time.Time       `json:"created_at"`
 	UpdatedAt     time.Time       `json:"updated_at"`
 
-	Items []InvoiceItem `json:"items,omitzero" model:"has_many"`
+	Visitor *Visitor      `json:"visitor,omitzero" model:"belongs_to"`
+	Items   []InvoiceItem `json:"items,omitzero" model:"has_many"`
 }
 
 type Address struct {
@@ -56,7 +58,7 @@ func (i *Invoice) Creating(ctx context.Context) error {
 		return nil
 	}
 
-	number, err := unusedInvoiceNumber(ctx)
+	number, err := unusedInvoiceNumber(ctx, i.VisitorID)
 	if err != nil {
 		return fmt.Errorf("choosing an invoice number: %w", err)
 	}
@@ -83,11 +85,11 @@ func (i Invoice) DueDate() *date.Date {
 	return new(i.IssuedOn.AddDays(i.PaymentTerms))
 }
 
-func unusedInvoiceNumber(ctx context.Context) (string, error) {
+func unusedInvoiceNumber(ctx context.Context, visitorID int64) (string, error) {
 	for {
 		number := randomInvoiceNumber()
 
-		isTaken, err := model.Query[Invoice]().WhereEq("number", number).Exists(ctx)
+		isTaken, err := model.Query[Invoice]().WhereEq("visitor_id", visitorID).WhereEq("number", number).Exists(ctx)
 		if err != nil {
 			return "", err
 		}

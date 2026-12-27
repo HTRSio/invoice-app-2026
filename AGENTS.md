@@ -8,6 +8,7 @@ This is a full-stack Laravel for Go application with an Inertia + Vue 3 + TypeSc
 - `routes/` — Route definitions (`web.go`, `api.go`, `channels.go`).
 - `handlers/` — Request handler packages organized by resource.
 - `models/` — Database models (and `CurrentUser`).
+- `visitors/` — Tells visitors apart without a login (`visitors.Identify`, `visitors.Current(r)`). Always look up invoices through `model.Related[models.Invoice](visitors.Current(r))`, so nobody reaches another visitor's data.
 - `services/` — Application services built in `services.New` and accessed via `services.From(ctx)`.
 - `commands/` — Console commands and scheduled tasks.
 - `jobs/` — Queued jobs.

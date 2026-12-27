@@ -8,10 +8,11 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/visitors"
 )
 
 func Store(r *web.Request) *web.Response {
-	invoice, err := model.FromRoute[models.Invoice](r)
+	invoice, err := model.Related[models.Invoice](visitors.Current(r)).FromRoute(r)
 	if err != nil {
 		return web.Fail(err)
 	}

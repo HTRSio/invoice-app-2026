@@ -24,7 +24,7 @@ func TestTheNewInvoicePageSuggestsToday(t *testing.T) {
 }
 
 func TestSendingAnInvoiceStoresItAsPending(t *testing.T) {
-	client := tests.New(t)
+	client, visitor := newVisitor(t)
 	input := invoiceInput()
 	input["total"] = "1.00"
 	input["status"] = "paid"
@@ -33,8 +33,8 @@ func TestSendingAnInvoiceStoresItAsPending(t *testing.T) {
 
 	invoice := onlyInvoice(t, client.Context())
 	response.AssertRedirect("/invoices/" + invoice.Number)
-	if invoice.Status != models.StatusPending {
-		t.Errorf("status = %s, want pending", invoice.Status)
+	if invoice.VisitorID != visitor.ID || invoice.Status != models.StatusPending {
+		t.Errorf("stored as %s for visitor %d, want pending for %d", invoice.Status, invoice.VisitorID, visitor.ID)
 	}
 	if invoice.ClientAddress.City != "Bradford" || invoice.SenderAddress.City != "London" {
 		t.Errorf("addresses = %+v and %+v", invoice.SenderAddress, invoice.ClientAddress)
@@ -49,7 +49,7 @@ func TestSendingAnInvoiceStoresItAsPending(t *testing.T) {
 }
 
 func TestSendingAnInvoiceRequiresEveryField(t *testing.T) {
-	client := tests.New(t)
+	client, _ := newVisitor(t)
 
 	client.PostJSON("/invoices", map[string]any{}).AssertInvalid(
 		"description", "issued_on", "payment_terms", "client_name", "client_email", "items",
@@ -65,7 +65,7 @@ func TestSendingAnInvoiceRequiresEveryField(t *testing.T) {
 }
 
 func TestInvoiceInputIsChecked(t *testing.T) {
-	client := tests.New(t)
+	client, _ := newVisitor(t)
 
 	item := func(quantity, price any) []any {
 		return []any{map[string]any{"name": "Logo", "quantity": quantity, "price": price}}
@@ -100,7 +100,7 @@ func TestInvoiceInputIsChecked(t *testing.T) {
 }
 
 func TestADraftMayLeaveFieldsBlank(t *testing.T) {
-	client := tests.New(t)
+	client, visitor := newVisitor(t)
 
 	response := client.PostJSON("/drafts", map[string]any{
 		"issued_on":      "",
@@ -112,7 +112,7 @@ func TestADraftMayLeaveFieldsBlank(t *testing.T) {
 
 	draft := onlyInvoice(t, client.Context())
 	response.AssertRedirect("/invoices/" + draft.Number)
-	if draft.Status != models.StatusDraft || draft.ClientName != "Alex Grim" || draft.DueOn != nil {
+	if draft.VisitorID != visitor.ID || draft.Status != models.StatusDraft || draft.ClientName != "Alex Grim" || draft.DueOn != nil {
 		t.Errorf("stored %+v", draft)
 	}
 	if len(draft.Items) != 1 || draft.Items[0].Name != "Logo" {
@@ -121,8 +121,8 @@ func TestADraftMayLeaveFieldsBlank(t *testing.T) {
 }
 
 func TestTheEditPageShowsTheInvoice(t *testing.T) {
-	client := tests.New(t)
-	invoice := client.Create(factories.Invoice)
+	client, visitor := newVisitor(t)
+	invoice := client.Create(factories.Invoice.For(visitor))
 
 	client.GetRoute("invoices.edit", &invoice).
 		AssertOK().
@@ -132,9 +132,9 @@ func TestTheEditPageShowsTheInvoice(t *testing.T) {
 }
 
 func TestSavingChangesReplacesTheInvoice(t *testing.T) {
-	client := tests.New(t)
-	other := client.Create(factories.Invoice)
-	invoice := client.Create(factories.Invoice, issuedOn(2020, 1, 1))
+	client, visitor := newVisitor(t)
+	other := client.Create(factories.Invoice.For(visitor))
+	invoice := client.Create(factories.Invoice.For(visitor), issuedOn(2020, 1, 1))
 
 	client.PutJSON("/invoices/"+invoice.Number, invoiceInput()).AssertRedirect("/invoices/" + invoice.Number)
 
@@ -152,9 +152,9 @@ func TestSavingChangesReplacesTheInvoice(t *testing.T) {
 }
 
 func TestSavingChangesSendsOnlyDrafts(t *testing.T) {
-	client := tests.New(t)
-	draft := client.Create(factories.Invoice.State(factories.Draft))
-	paid := client.Create(factories.Invoice.State(factories.Paid))
+	client, visitor := newVisitor(t)
+	draft := client.Create(factories.Invoice.For(visitor).State(factories.Draft))
+	paid := client.Create(factories.Invoice.For(visitor).State(factories.Paid))
 
 	client.PutJSON("/invoices/"+draft.Number, invoiceInput()).AssertValid()
 	client.PutJSON("/invoices/"+paid.Number, invoiceInput()).AssertValid()
@@ -164,8 +164,8 @@ func TestSavingChangesSendsOnlyDrafts(t *testing.T) {
 }
 
 func TestIncompleteChangesAreNotSaved(t *testing.T) {
-	client := tests.New(t)
-	draft := client.Create(factories.Invoice.State(factories.Draft))
+	client, visitor := newVisitor(t)
+	draft := client.Create(factories.Invoice.For(visitor).State(factories.Draft))
 	input := invoiceInput()
 	input["description"] = ""
 
@@ -177,9 +177,9 @@ func TestIncompleteChangesAreNotSaved(t *testing.T) {
 }
 
 func TestDeletingAnInvoiceRemovesItsItems(t *testing.T) {
-	client := tests.New(t)
-	invoice := client.Create(factories.Invoice)
-	kept := client.Create(factories.Invoice)
+	client, visitor := newVisitor(t)
+	invoice := client.Create(factories.Invoice.For(visitor))
+	kept := client.Create(factories.Invoice.For(visitor))
 
 	client.Delete("/invoices/" + invoice.Number).AssertRedirect("/invoices")
 
@@ -189,9 +189,9 @@ func TestDeletingAnInvoiceRemovesItsItems(t *testing.T) {
 }
 
 func TestOnlyAPendingInvoiceCanBeMarkedAsPaid(t *testing.T) {
-	client := tests.New(t)
-	pending := client.Create(factories.Invoice)
-	draft := client.Create(factories.Invoice.State(factories.Draft))
+	client, visitor := newVisitor(t)
+	pending := client.Create(factories.Invoice.For(visitor))
+	draft := client.Create(factories.Invoice.For(visitor).State(factories.Draft))
 
 	client.Post("/invoices/"+pending.Number+"/payment", nil).AssertRedirect("/invoices/" + pending.Number)
 	client.Post("/invoices/"+pending.Number+"/payment", nil).AssertStatus(http.StatusConflict)

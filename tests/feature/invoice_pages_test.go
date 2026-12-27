@@ -18,9 +18,9 @@ func TestTheHomePageLeadsToTheInvoices(t *testing.T) {
 }
 
 func TestTheInvoiceListShowsEveryInvoiceByDueDate(t *testing.T) {
-	client := tests.New(t)
-	later := client.Create(factories.Invoice.State(factories.Paid), issuedOn(2021, 9, 1))
-	sooner := client.Create(factories.Invoice, issuedOn(2021, 8, 1))
+	client, visitor := newVisitor(t)
+	later := client.Create(factories.Invoice.For(visitor).State(factories.Paid), issuedOn(2021, 9, 1))
+	sooner := client.Create(factories.Invoice.For(visitor), issuedOn(2021, 8, 1))
 
 	client.Get("/invoices").
 		AssertOK().
@@ -41,10 +41,10 @@ func TestTheInvoiceListShowsEveryInvoiceByDueDate(t *testing.T) {
 }
 
 func TestTheInvoiceListFiltersByStatus(t *testing.T) {
-	client := tests.New(t)
-	client.Create(factories.Invoice.State(factories.Draft), issuedOn(2021, 8, 1))
-	client.Create(factories.Invoice, issuedOn(2021, 9, 1))
-	client.Create(factories.Invoice.State(factories.Paid), issuedOn(2021, 10, 1))
+	client, visitor := newVisitor(t)
+	client.Create(factories.Invoice.For(visitor).State(factories.Draft), issuedOn(2021, 8, 1))
+	client.Create(factories.Invoice.For(visitor), issuedOn(2021, 9, 1))
+	client.Create(factories.Invoice.For(visitor).State(factories.Paid), issuedOn(2021, 10, 1))
 
 	tests := []struct {
 		name  string
@@ -68,13 +68,15 @@ func TestTheInvoiceListFiltersByStatus(t *testing.T) {
 }
 
 func TestTheInvoiceListMayBeEmpty(t *testing.T) {
-	tests.New(t).Get("/invoices").AssertOK().AssertProp("invoices", []any{})
+	client, _ := newVisitor(t)
+
+	client.Get("/invoices").AssertOK().AssertProp("invoices", []any{})
 }
 
 func TestTheNewInvoiceFormOpensOnTopOfTheFilteredList(t *testing.T) {
-	client := tests.New(t)
-	client.Create(factories.Invoice)
-	client.Create(factories.Invoice.State(factories.Paid))
+	client, visitor := newVisitor(t)
+	client.Create(factories.Invoice.For(visitor))
+	client.Create(factories.Invoice.For(visitor).State(factories.Paid))
 
 	client.Get("/invoices/create?status[]=paid").
 		AssertOK().
@@ -85,8 +87,8 @@ func TestTheNewInvoiceFormOpensOnTopOfTheFilteredList(t *testing.T) {
 }
 
 func TestTheInvoicePageShowsTheInvoiceWithItsItems(t *testing.T) {
-	client := tests.New(t)
-	invoice := client.Create(factories.Invoice)
+	client, visitor := newVisitor(t)
+	invoice := client.Create(factories.Invoice.For(visitor))
 
 	client.GetRoute("invoices.show", &invoice).
 		AssertOK().

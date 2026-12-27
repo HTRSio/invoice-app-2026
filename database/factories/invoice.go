@@ -23,7 +23,7 @@ var Invoice = factory.New(func(fake *factory.Faker) models.Invoice {
 		SenderAddress: address(fake),
 		ClientAddress: address(fake),
 	}
-}).Has(2, InvoiceItem).AfterCreating(func(ctx context.Context, invoice *models.Invoice) error {
+}).For(Visitor).Has(2, InvoiceItem).AfterCreating(func(ctx context.Context, invoice *models.Invoice) error {
 	return model.Update(ctx, invoice, db.Values{"total": invoice.ItemsTotal()})
 })
 

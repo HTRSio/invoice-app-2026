@@ -12,6 +12,7 @@ import (
 
 	"app/actions"
 	"app/models"
+	"app/visitors"
 )
 
 type Filters struct {
@@ -62,7 +63,7 @@ func list(r *web.Request) (inertia.Props, error) {
 		return nil, err
 	}
 
-	invoices, err := model.Query[models.Invoice]().
+	invoices, err := model.Related[models.Invoice](visitors.Current(r)).
 		When(len(filters.Statuses) > 0, func(q *model.Builder[models.Invoice]) *model.Builder[models.Invoice] {
 			return q.WhereIn("status", filters.Statuses)
 		}).
@@ -83,7 +84,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	invoice := models.Invoice{Status: models.StatusPending}
+	invoice := models.Invoice{VisitorID: visitors.Current(r).ID, Status: models.StatusPending}
 	form.Fill(&invoice)
 	if err := actions.CreateInvoice(r, &invoice); err != nil {
 		return web.Fail(err)
@@ -93,7 +94,7 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Show(r *web.Request) *web.Response {
-	invoice, err := model.Query[models.Invoice]().With("items").FromRoute(r)
+	invoice, err := model.Related[models.Invoice](visitors.Current(r)).With("items").FromRoute(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -104,7 +105,7 @@ func Show(r *web.Request) *web.Response {
 }
 
 func Edit(r *web.Request) *web.Response {
-	invoice, err := model.Query[models.Invoice]().With("items").FromRoute(r)
+	invoice, err := model.Related[models.Invoice](visitors.Current(r)).With("items").FromRoute(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -115,7 +116,7 @@ func Edit(r *web.Request) *web.Response {
 }
 
 func Update(r *web.Request) *web.Response {
-	invoice, err := model.FromRoute[models.Invoice](r)
+	invoice, err := model.Related[models.Invoice](visitors.Current(r)).FromRoute(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -137,7 +138,7 @@ func Update(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	invoice, err := model.FromRoute[models.Invoice](r)
+	invoice, err := model.Related[models.Invoice](visitors.Current(r)).FromRoute(r)
 	if err != nil {
 		return web.Fail(err)
 	}

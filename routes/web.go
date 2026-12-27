@@ -10,12 +10,15 @@ import (
 	"app/handlers/drafts"
 	"app/handlers/invoices"
 	"app/handlers/payments"
+	"app/handlers/samples"
+	"app/visitors"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Redirect("/", "/invoices")
 
-	route.Resource("invoices", routing.Resource{
+	own := route.Middleware(web.MiddlewareFunc(visitors.Identify))
+	own.Resource("invoices", routing.Resource{
 		Index:   invoices.Index,
 		Create:  invoices.Create,
 		Store:   invoices.Store,
@@ -24,8 +27,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 		Update:  invoices.Update,
 		Destroy: invoices.Destroy,
 	})
-	route.Post("/drafts", drafts.Store).Name("drafts.store")
-	route.Post("/invoices/{invoice}/payment", payments.Store).Name("invoices.payment.store")
+	own.Post("/drafts", drafts.Store).Name("drafts.store")
+	own.Post("/invoices/{invoice}/payment", payments.Store).Name("invoices.payment.store")
+	own.Post("/samples", samples.Store).Name("samples.store")
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
