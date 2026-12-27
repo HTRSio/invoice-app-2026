@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/db/sqlite"
 	"go.laravel.com/inertia"
+	"go.laravel.com/middleware"
 	"go.laravel.com/web"
 
 	"app/commands"
@@ -30,12 +31,16 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			m.Replace(middleware.EncryptCookies{Except: []string{"theme"}})
+
 			m.Web.Append(auth.Session[models.User]{})
 
 			m.Web.Append(inertia.Middleware{
 				Share:     share,
 				ErrorPage: "Error",
 			})
+
+			m.Web.Append(web.MiddlewareFunc(applyTheme))
 		},
 		Views: resources.Views,
 
@@ -58,4 +63,14 @@ func share(r *web.Request) (inertia.Props, error) {
 		"name":   config.From(r).App.Name,
 		"status": r.Session().Get("status"),
 	}, nil
+}
+
+// applyTheme renders the page in the color theme that the visitor picked. Without one, their system decides.
+func applyTheme(r *web.Request, next web.Next) *web.Response {
+	theme, err := r.Cookie("theme")
+	if err == nil && (theme.Value == "light" || theme.Value == "dark") {
+		inertia.ViewData(r, "theme", theme.Value)
+	}
+
+	return next(r)
 }

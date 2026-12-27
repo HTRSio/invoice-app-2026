@@ -33,9 +33,33 @@ type listedInvoice struct {
 }
 
 func Index(r *web.Request) *web.Response {
-	filters, err := r.Query[Filters]()
+	props, err := list(r)
 	if err != nil {
 		return web.Fail(err)
+	}
+
+	head.Merge(r, head.Head{Title: "Invoices"})
+
+	return inertia.Render("Invoices/Index", props)
+}
+
+// Create also needs the list, because the form opens on top of it.
+func Create(r *web.Request) *web.Response {
+	props, err := list(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	props["today"] = date.Today(r)
+
+	head.Merge(r, head.Head{Title: "New Invoice"})
+
+	return inertia.Render("Invoices/Create", props)
+}
+
+func list(r *web.Request) (inertia.Props, error) {
+	filters, err := r.Query[Filters]()
+	if err != nil {
+		return nil, err
 	}
 
 	invoices, err := model.Query[models.Invoice]().
@@ -47,21 +71,10 @@ func Index(r *web.Request) *web.Response {
 		Select("number", "status", "due_on", "client_name", "total").
 		Get[listedInvoice](r)
 	if err != nil {
-		return web.Fail(err)
+		return nil, err
 	}
 
-	head.Merge(r, head.Head{Title: "Invoices"})
-
-	return inertia.Render("Invoices/Index", inertia.Props{
-		"invoices": invoices,
-		"statuses": filters.Statuses,
-	})
-}
-
-func Create(r *web.Request) *web.Response {
-	head.Merge(r, head.Head{Title: "New Invoice"})
-
-	return inertia.Render("Invoices/Create", inertia.Props{"today": date.Today(r)})
+	return inertia.Props{"invoices": invoices, "statuses": filters.Statuses}, nil
 }
 
 func Store(r *web.Request) *web.Response {

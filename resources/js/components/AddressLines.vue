@@ -7,7 +7,7 @@ defineProps<{
 </script>
 
 <template>
-    <address class="text-sm leading-5 text-slate-600 not-italic">
+    <address class="text-label not-italic">
         <div>{{ address.street }}</div>
         <div>{{ address.city }}</div>
         <div>{{ address.post_code }}</div>

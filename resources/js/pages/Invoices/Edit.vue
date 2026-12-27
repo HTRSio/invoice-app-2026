@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { Link, useForm } from '@inertiajs/vue3';
+import { useForm } from '@inertiajs/vue3';
 import AppButton from '@/components/AppButton.vue';
+import FormDrawer from '@/components/FormDrawer.vue';
+import InvoiceDetails from '@/components/InvoiceDetails.vue';
 import InvoiceFields from '@/components/InvoiceFields.vue';
-import { keepPlaceOnErrors } from '@/lib/form';
+import { drawerVisit } from '@/lib/form';
 import type { Invoice, InvoiceInput } from '@/types/invoice';
 
 const { invoice } = defineProps<{
@@ -31,21 +33,18 @@ function isBlank(amount: number | string): boolean {
 </script>
 
 <template>
-    <main class="mx-auto min-h-screen max-w-3xl px-6 py-12 text-slate-900">
-        <h1 class="text-2xl font-semibold">Edit <span class="text-slate-500">#</span>{{ invoice.number }}</h1>
+    <FormDrawer
+        :close-href="`/invoices/${invoice.number}`"
+        @submit="form.put(`/invoices/${invoice.number}`, drawerVisit)"
+    >
+        <template #background><InvoiceDetails :invoice="invoice" /></template>
+        <template #title>Edit <span class="text-steel">#</span>{{ invoice.number }}</template>
 
-        <form novalidate class="mt-10" @submit.prevent="form.put(`/invoices/${invoice.number}`, keepPlaceOnErrors)">
-            <InvoiceFields :form="form" />
+        <InvoiceFields :form="form" />
 
-            <div class="mt-10 flex flex-wrap items-center justify-end gap-2">
-                <Link
-                    :href="`/invoices/${invoice.number}`"
-                    class="rounded-full bg-slate-100 px-6 py-4 text-sm font-semibold"
-                >
-                    Cancel
-                </Link>
-                <AppButton variant="primary" type="submit" :disabled="form.processing">Save Changes</AppButton>
-            </div>
-        </form>
-    </main>
+        <template #buttons>
+            <AppButton :href="`/invoices/${invoice.number}`" view-transition>Cancel</AppButton>
+            <AppButton variant="primary" type="submit" :disabled="form.processing">Save Changes</AppButton>
+        </template>
+    </FormDrawer>
 </template>

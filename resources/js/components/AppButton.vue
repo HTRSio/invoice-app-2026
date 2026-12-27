@@ -1,20 +1,26 @@
 <script setup lang="ts">
-const { variant = 'secondary' } = defineProps<{
-    variant?: 'primary' | 'secondary' | 'danger';
+import { Link } from '@inertiajs/vue3';
+
+const { variant = 'secondary', href } = defineProps<{
+    variant?: 'primary' | 'secondary' | 'dark' | 'danger';
+    href?: string;
 }>();
 
 const colors = {
-    primary: 'bg-violet-600 text-white hover:bg-violet-700',
-    secondary: 'bg-slate-100 text-slate-700 hover:bg-slate-200',
-    danger: 'bg-red-700 text-white hover:bg-red-800',
+    primary: 'bg-primary text-white hover:bg-primary-soft',
+    secondary: 'bg-subtle text-label hover:bg-mist hover:text-steel dark:hover:bg-white',
+    dark: 'bg-[#373b53] text-note hover:bg-[#0c0e16] dark:hover:bg-surface',
+    danger: 'bg-danger text-white hover:bg-danger-soft',
 };
 </script>
 
 <template>
-    <button
-        class="cursor-pointer rounded-full px-6 py-4 text-sm font-semibold disabled:cursor-default disabled:opacity-60"
+    <component
+        :is="href ? Link : 'button'"
+        :href="href"
+        class="inline-flex h-12 cursor-pointer items-center justify-center rounded-full px-6 text-heading-sm whitespace-nowrap transition-colors disabled:cursor-default disabled:opacity-60"
         :class="colors[variant]"
     >
         <slot />
-    </button>
+    </component>
 </template>

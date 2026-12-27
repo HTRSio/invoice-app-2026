@@ -1,38 +1,48 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Invoice App
 
-## About Laravel
+Create, edit, and track invoices. This is a practice project to try out [Laravel for Go](https://laravel.com/go/docs), built from the [Invoice app](https://www.frontendmentor.io/challenges/invoice-app-i7KaLTQjl) challenge by Frontend Mentor.
 
-Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+- List invoices and filter them by status
+- Create, edit, and delete invoices, with drafts that may stay incomplete
+- Mark pending invoices as paid
+- Layouts for phone, tablet, and desktop
+- Light and dark mode, following your system until you pick one
 
-- [Simple, fast routing engine](https://laravel.com/go/docs/routing).
-- Expressive [request validation](https://laravel.com/go/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/go/docs/session) and [cache](https://laravel.com/go/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/go/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/go/docs/migrations).
-- [Robust background job processing](https://laravel.com/go/docs/queues).
-- [Concurrent task management](https://laravel.com/go/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/go/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/go/docs/broadcasting).
-- Modern full-stack frontend integration with [Inertia](https://laravel.com/go/docs/inertia).
+## Built with
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- [Laravel for Go](https://laravel.com/go/docs) 0.7 on Go 1.27, with SQLite
+- [Inertia](https://inertiajs.com), [Vue 3](https://vuejs.org), and TypeScript
+- [Tailwind CSS](https://tailwindcss.com) 4
 
-## Learning Laravel
+## Run it
 
-Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
+You need Go 1.27 or later, a current Node.js LTS release, and the [Laravel CLI](https://laravel.com/go/docs/installation#installing-the-laravel-cli). Without the CLI, write `go run .` instead of `laravel`.
 
-## Contributing
+```sh
+git clone https://github.com/HTRSio/invoice-app-2026.git
+cd invoice-app-2026
+npm install
+cp .env.example .env
+laravel key:generate
+laravel migrate
+laravel db:seed
+npm run dev
+```
 
-We welcome bug reports and feature ideas as [issues](https://github.com/laravel/go/issues). This repository doesn't accept pull requests from outside contributors. Instead, once the Laravel team approves an issue, an agent makes the change and opens the pull request. To learn what makes a good issue and what happens after you open one, check out the [contribution guide](CONTRIBUTING.md).
+Then open http://localhost:8000. Seeding adds the seven sample invoices from the challenge.
 
-## Code of Conduct
+## Where things are
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Folder | What it holds |
+| --- | --- |
+| `handlers/` | What each page and form does |
+| `actions/` | Saving an invoice together with its items |
+| `models/` | Invoices, their items, and how totals and due dates are worked out |
+| `database/` | Tables, sample data, and factories for tests |
+| `resources/js/` | Pages, components, and the layout in Vue |
+| `resources/css/app.css` | Colors, type sizes, and the light and dark theme |
+| `tests/feature/` | Tests |
 
-## Security Vulnerabilities
+## Credits
 
-Please review [our security policy](https://github.com/laravel/go/security/policy) on how to report security vulnerabilities.
-
-## License
-
-Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The design, sample data, icons, and illustration come from [Frontend Mentor](https://www.frontendmentor.io). The design files aren't part of this repository, because they may not be shared. The code started from the Laravel for Go starter application, which is open source under the [MIT license](LICENSE.md).

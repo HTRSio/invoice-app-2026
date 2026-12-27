@@ -71,6 +71,19 @@ func TestTheInvoiceListMayBeEmpty(t *testing.T) {
 	tests.New(t).Get("/invoices").AssertOK().AssertProp("invoices", []any{})
 }
 
+func TestTheNewInvoiceFormOpensOnTopOfTheFilteredList(t *testing.T) {
+	client := tests.New(t)
+	client.Create(factories.Invoice)
+	client.Create(factories.Invoice.State(factories.Paid))
+
+	client.Get("/invoices/create?status[]=paid").
+		AssertOK().
+		AssertInertia("Invoices/Create").
+		AssertPropCount("invoices", 1).
+		AssertProp("invoices.0.status", "paid").
+		AssertProp("statuses", []string{"paid"})
+}
+
 func TestTheInvoicePageShowsTheInvoiceWithItsItems(t *testing.T) {
 	client := tests.New(t)
 	invoice := client.Create(factories.Invoice)

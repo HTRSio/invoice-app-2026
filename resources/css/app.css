@@ -6,9 +6,199 @@
 
 @source inline("flex items-center justify-between gap-1 rounded-md border border-gray-200 border-gray-300 border-gray-900 bg-gray-900 hover:bg-gray-50 px-3 py-1.5 text-sm text-white text-gray-400 text-gray-700");
 
+/* The class on <html> holds the theme that the visitor picked. Without one, their system decides. */
+@custom-variant dark {
+    &:where(.dark *) {
+        @slot;
+    }
+
+    @media (prefers-color-scheme: dark) {
+        &:where(:root:not(.light) *) {
+            @slot;
+        }
+    }
+}
+
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+    --font-sans: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
+
+    --text-heading-lg: 2.25rem;
+    --text-heading-lg--line-height: 2.0625rem;
+    --text-heading-lg--letter-spacing: -0.07rem;
+    --text-heading-lg--font-weight: 700;
+    --text-heading-md: 1.5rem;
+    --text-heading-md--line-height: 2rem;
+    --text-heading-md--letter-spacing: -0.03rem;
+    --text-heading-md--font-weight: 700;
+    --text-heading-sm: 0.9375rem;
+    --text-heading-sm--line-height: 1.25rem;
+    --text-heading-sm--letter-spacing: -0.015rem;
+    --text-heading-sm--font-weight: 700;
+    --text-body: 0.8125rem;
+    --text-body--line-height: 1.17rem;
+    --text-body--letter-spacing: -0.006rem;
+    --text-body--font-weight: 500;
+    --text-error: 0.625rem;
+    --text-error--line-height: 0.9375rem;
+    --text-error--letter-spacing: -0.013rem;
+    --text-error--font-weight: 600;
+
+    --color-primary: #7c5dfa;
+    --color-primary-soft: #9277ff;
+    --color-danger: #ec5757;
+    --color-danger-soft: #ff9797;
+    --color-paid: #33d69f;
+    --color-pending: #ff8f00;
+    --color-draft: light-dark(#373b53, #dfe3fa);
+
+    --color-steel: #7e88c3;
+    --color-mist: #dfe3fa;
+    --color-ink: light-dark(#0c0e16, #ffffff);
+    --color-label: light-dark(#7e88c3, #dfe3fa);
+    --color-note: light-dark(#888eb0, #dfe3fa);
+    --color-line: light-dark(#dfe3fa, #252945);
+
+    --color-page: light-dark(#f8f8fb, #141625);
+    --color-surface: light-dark(#ffffff, #1e2139);
+    --color-subtle: light-dark(#f9fafe, #252945);
+    --color-popup: light-dark(#ffffff, #252945);
+    --color-drawer: light-dark(#ffffff, #141625);
+    --color-sidebar: light-dark(#373b53, #1e2139);
+    --color-total: light-dark(#373b53, #0c0e16);
+
+    --shadow-card: 0 10px 10px -10px rgb(72 84 159 / 0.1);
+    --shadow-popup: 0 10px 20px light-dark(rgb(72 84 159 / 0.25), rgb(0 0 0 / 0.25));
+
+    --radius-panel: 1.25rem;
+}
+
+@layer base {
+    :root {
+        color-scheme: light dark;
+
+        &.light {
+            color-scheme: light;
+        }
+
+        &.dark {
+            color-scheme: dark;
+        }
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+}
+
+/* A menu that opens under its button, or in the middle of the screen in browsers without anchor positioning. */
+@utility popup {
+    margin: auto;
+    border-radius: var(--radius-lg);
+    background-color: var(--color-popup);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-popup);
+
+    @supports (position-area: bottom) {
+        inset: auto;
+        margin: 0;
+        position-area: bottom;
+        position-try-fallbacks: flip-block;
+    }
+}
+
+/* Browsers that can't style the list of options yet show their own. */
+@utility select-menu {
+    appearance: none;
+
+    @supports (appearance: base-select) {
+        &,
+        &::picker(select) {
+            appearance: base-select;
+        }
+
+        display: flex;
+        align-items: center;
+
+        &::picker-icon {
+            display: none;
+        }
+
+        &::picker(select) {
+            margin-top: 0.5rem;
+            border: 0;
+            border-radius: var(--radius-lg);
+            background-color: var(--color-popup);
+            box-shadow: var(--shadow-popup);
+        }
+
+        & option {
+            padding: 0.75rem 1.5rem;
+            background-color: transparent;
+            color: light-dark(#0c0e16, #dfe3fa);
+
+            &::checkmark {
+                display: none;
+            }
+
+            &:not(:last-child) {
+                border-bottom: 1px solid light-dark(#dfe3fa, #1e2139);
+            }
+
+            &:is(:checked, :hover, :focus-visible) {
+                outline: none;
+                color: light-dark(#7c5dfa, #9277ff);
+            }
+        }
+    }
+}
+
+@utility drawer-scroll {
+    overflow-y: auto;
+
+    &::-webkit-scrollbar {
+        width: 0.5rem;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        border-radius: 0.25rem;
+        background-color: var(--color-line);
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-line) transparent;
+    }
+}
+
+@media (width >= 48rem) {
+    .drawer {
+        view-transition-name: drawer;
+    }
+
+    .sidebar {
+        view-transition-name: sidebar;
+    }
+}
+
+::view-transition-new(drawer):only-child {
+    animation: 300ms ease-out slide-from-left;
+}
+
+::view-transition-old(drawer):only-child {
+    animation: 250ms ease-in reverse both slide-from-left;
+}
+
+@keyframes slide-from-left {
+    from {
+        translate: -100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
 }

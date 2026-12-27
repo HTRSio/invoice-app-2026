@@ -1,9 +1,11 @@
 import '../css/app.css';
 import { createInertiaApp } from '@inertiajs/vue3';
+import AppLayout from '@/layouts/AppLayout.vue';
 
 void createInertiaApp({
     serverHead: true,
+    layout: () => AppLayout,
     progress: {
-        color: '#F53003',
+        color: '#9277FF',
     },
 });

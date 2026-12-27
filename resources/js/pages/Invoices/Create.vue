@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { Link, useForm } from '@inertiajs/vue3';
+import { useForm } from '@inertiajs/vue3';
 import AppButton from '@/components/AppButton.vue';
+import FormDrawer from '@/components/FormDrawer.vue';
 import InvoiceFields from '@/components/InvoiceFields.vue';
-import { keepPlaceOnErrors } from '@/lib/form';
-import type { InvoiceInput } from '@/types/invoice';
+import InvoiceList from '@/components/InvoiceList.vue';
+import { drawerVisit } from '@/lib/form';
+import type { InvoiceInput, InvoiceStatus, InvoiceSummary } from '@/types/invoice';
 
-const { today } = defineProps<{
+const { today, statuses } = defineProps<{
+    invoices: InvoiceSummary[];
+    statuses: InvoiceStatus[];
     today: string;
 }>();
+
+const filter = new URLSearchParams(statuses.map((status) => ['status[]', status])).toString();
+const listUrl = filter ? `/invoices?${filter}` : '/invoices';
 
 const form = useForm<InvoiceInput>({
     description: '',
@@ -22,21 +29,26 @@ const form = useForm<InvoiceInput>({
 </script>
 
 <template>
-    <main class="mx-auto min-h-screen max-w-3xl px-6 py-12 text-slate-900">
-        <h1 class="text-2xl font-semibold">New Invoice</h1>
+    <FormDrawer :close-href="listUrl" @submit="form.post('/invoices', drawerVisit)">
+        <template #background><InvoiceList :invoices="invoices" :statuses="statuses" /></template>
+        <template #title>New Invoice</template>
 
-        <form novalidate class="mt-10" @submit.prevent="form.post('/invoices', keepPlaceOnErrors)">
-            <InvoiceFields :form="form" />
+        <InvoiceFields :form="form" />
 
-            <div class="mt-10 flex flex-wrap items-center gap-2">
-                <Link href="/invoices" class="mr-auto rounded-full bg-slate-100 px-6 py-4 text-sm font-semibold">
-                    Discard
-                </Link>
-                <AppButton type="button" :disabled="form.processing" @click="form.post('/drafts', keepPlaceOnErrors)">
-                    Save as Draft
-                </AppButton>
-                <AppButton variant="primary" type="submit" :disabled="form.processing">Save &amp; Send</AppButton>
-            </div>
-        </form>
-    </main>
+        <template #buttons>
+            <AppButton :href="listUrl" view-transition class="mr-auto max-md:px-4">Discard</AppButton>
+            <AppButton
+                variant="dark"
+                type="button"
+                class="max-md:px-4"
+                :disabled="form.processing"
+                @click="form.post('/drafts', drawerVisit)"
+            >
+                Save as Draft
+            </AppButton>
+            <AppButton variant="primary" type="submit" class="max-md:px-4" :disabled="form.processing">
+                Save &amp; Send
+            </AppButton>
+        </template>
+    </FormDrawer>
 </template>
